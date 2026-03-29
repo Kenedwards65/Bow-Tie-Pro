@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BowTie Pro</title>
+<style>
+  :root {
+    --bg:#ffffff;--bg2:#f5f4f0;--bg3:#eceae3;
+    --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+    --text:#1a1a18;--text2:#5f5e5a;--text3:#888780;
+    --blue:#185fa5;--blue-bg:#e6f1fb;--blue-text:#0c447c;
+    --teal:#0f6e56;--teal-bg:#e1f5ee;--teal-text:#085041;
+    --amber:#854f0b;--amber-bg:#faeeda;--amber-text:#633806;
+    --red:#a32d2d;--red-bg:#fcebeb;--red-text:#791f1f;
+    --green:#3b6d11;--green-bg:#eaf3de;--green-text:#27500a;
+    --coral:#993c1d;--coral-bg:#faece7;--coral-text:#712b13;
+    --purple:#534ab7;--purple-bg:#eeedfe;--purple-text:#3c3489;
+    --radius:8px;--radius-lg:12px;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#1e1e1c;--bg2:#252523;--bg3:#2e2e2b;
+      --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+      --text:#e8e6de;--text2:#b4b2a9;--text3:#888780;
+      --blue:#85b7eb;--blue-bg:#042c53;--blue-text:#b5d4f4;
+      --teal:#5dcaa5;--teal-bg:#04342c;--teal-text:#9fe1cb;
+      --amber:#ef9f27;--amber-bg:#412402;--amber-text:#fac775;
+      --red:#f09595;--red-bg:#501313;--red-text:#f7c1c1;
+      --green:#97c459;--green-bg:#173404;--green-text:#c0dd97;
+      --coral:#f0997b;--coral-bg:#4a1b0c;--coral-text:#f5c4b3;
+      --purple:#afa9ec;--purple-bg:#26215c;--purple-text:#cecbf6;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg2);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+
+  .header{background:var(--bg);border-bottom:0.5px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+  .logo{width:30px;height:30px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center}
+  .logo svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2}
+  .header h1{font-size:15px;font-weight:600}
+  .header-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+  .export-group{display:flex;gap:6px;align-items:center}
+  .export-label{font-size:11px;color:var(--text3);margin-right:2px}
+  .btn-exp{padding:6px 12px;border-radius:var(--radius);cursor:pointer;font-size:12px;font-weight:600;border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);transition:background 0.15s;display:flex;align-items:center;gap:5px}
+  .btn-exp:hover{background:var(--bg3)}
+  .btn-exp.word{border-color:#185fa5;color:#185fa5;background:var(--blue-bg)}
+  .btn-exp.pdf{border-color:#a32d2d;color:#a32d2d;background:var(--red-bg)}
+  .btn-exp.excel{border-color:#3b6d11;color:#3b6d11;background:var(--green-bg)}
+  .btn-exp:disabled{opacity:0.4;cursor:not-allowed}
+
+  .app{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 53px)}
+
+  .sidebar{background:var(--bg);border-right:0.5px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+  .sidebar-section{padding:16px;border-bottom:0.5px solid var(--border)}
+  .sidebar-section:last-child{border-bottom:none;flex:1}
+
+  .section-label{font-size:10px;font-weight:700;letter-spacing:0.9px;color:var(--text3);text-transform:uppercase;margin-bottom:10px}
+
+  .steps{display:flex;gap:0;margin-bottom:16px}
+  .step-item{flex:1;text-align:center;padding:6px 2px;cursor:pointer;border-radius:var(--radius);transition:background 0.15s}
+  .step-item:hover{background:var(--bg2)}
+  .step-item.active .step-num{background:var(--blue);color:#fff}
+  .step-item.done .step-num{background:var(--teal);color:#fff}
+  .step-num{width:24px;height:24px;border-radius:50%;background:var(--bg3);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin:0 auto 3px;transition:background 0.2s,color 0.2s}
+  .step-label{font-size:9px;color:var(--text3)}
+
+  label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px}
+  input[type=text],textarea,select{width:100%;padding:7px 9px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg2);color:var(--text);font-size:12px;font-family:inherit;outline:none;transition:border-color 0.15s}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(24,95,165,0.1)}
+  textarea{resize:vertical;min-height:60px}
+
+  .btn-primary{background:var(--blue);color:#fff;border:none;padding:8px 16px;border-radius:var(--radius);cursor:pointer;font-size:12px;font-weight:600;width:100%;margin-top:10px;transition:opacity 0.15s;display:flex;align-items:center;justify-content:center;gap:6px}
+  .btn-primary:hover{opacity:0.88}
+  .btn-primary:disabled{opacity:0.4;cursor:not-allowed}
+  .btn-secondary{background:var(--bg2);color:var(--text);border:0.5px solid var(--border2);padding:6px 12px;border-radius:var(--radius);cursor:pointer;font-size:11px;transition:background 0.15s}
+  .btn-secondary:hover{background:var(--bg3)}
+
+  .suggestion-area{margin-top:8px}
+  .suggestion-label{font-size:10px;color:var(--text3);margin-bottom:5px}
+  .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chip{background:var(--blue-bg);color:var(--blue-text);border:0.5px solid var(--blue);padding:3px 8px;border-radius:20px;font-size:10px;cursor:pointer;transition:background 0.15s}
+  .chip:hover{filter:brightness(0.95)}
+  .chip.teal{background:var(--teal-bg);color:var(--teal-text);border-color:var(--teal)}
+  .chip.coral{background:var(--coral-bg);color:var(--coral-text);border-color:var(--coral)}
+
+  .control-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .control-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 10px;position:relative}
+  .control-card.critical{border-color:var(--amber);border-width:1.5px}
+  .control-card-header{display:flex;align-items:flex-start;gap:6px;margin-bottom:5px}
+  .control-name{font-size:12px;font-weight:600;flex:1}
+  .badge-critical{background:var(--amber-bg);color:var(--amber-text);border-radius:20px;padding:1px 7px;font-size:9px;font-weight:700;white-space:nowrap;border:0.5px solid var(--amber)}
+  .badge-hoc{display:inline-block;padding:1px 7px;border-radius:20px;font-size:9px;font-weight:700}
+  .hoc-elim{background:var(--green-bg);color:var(--green-text)}
+  .hoc-sub{background:var(--purple-bg);color:var(--purple-text)}
+  .hoc-eng{background:var(--blue-bg);color:var(--blue-text)}
+  .hoc-adm{background:var(--amber-bg);color:var(--amber-text)}
+  .hoc-ppe{background:var(--coral-bg);color:var(--coral-text)}
+  .control-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .side-badge{font-size:9px;padding:1px 7px;border-radius:20px;font-weight:700}
+  .side-prev{background:var(--teal-bg);color:var(--teal-text)}
+  .side-rec{background:var(--red-bg);color:var(--red-text)}
+  .btn-remove{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:0 2px;line-height:1;transition:color 0.15s}
+  .btn-remove:hover{color:var(--red)}
+
+  .tc-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:7px 10px;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tc-label{font-size:9px;font-weight:700;letter-spacing:0.5px}
+  .tc-text{font-size:12px;font-weight:500;margin-top:2px}
+
+  .main-content{padding:20px;overflow-y:auto}
+
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .metric-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:10px 12px}
+  .metric-value{font-size:20px;font-weight:700;line-height:1;margin-bottom:3px}
+  .metric-label{font-size:10px;color:var(--text3)}
+
+  .bowtie-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+  .bowtie-title-bar{padding:12px 18px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px}
+  .bowtie-title-bar h2{font-size:13px;font-weight:700}
+  .bt-canvas{padding:16px;overflow-x:auto;background:var(--bg2)}
+
+  .register-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);margin-top:14px;overflow:hidden}
+  .register-header{padding:12px 18px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .register-header h3{font-size:13px;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{text-align:left;padding:7px 12px;background:var(--bg2);color:var(--text2);font-weight:700;font-size:10px;letter-spacing:0.4px;border-bottom:0.5px solid var(--border)}
+  td{padding:7px 12px;border-bottom:0.5px solid var(--border);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--bg2)}
+
+  .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .empty-state{text-align:center;padding:60px 24px;color:var(--text3)}
+  .empty-icon{font-size:36px;margin-bottom:10px;opacity:0.35}
+
+  .step-panel{display:none}
+  .step-panel.active{display:block}
+  .form-group{margin-bottom:12px}
+  .inline-add{display:flex;gap:5px;margin-top:7px}
+  .inline-add input{flex:1}
+  .hoc-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+  .toggle-label{font-size:11px;color:var(--text2)}
+  .toggle{width:34px;height:18px;background:var(--bg3);border-radius:9px;position:relative;cursor:pointer;transition:background 0.2s;border:0.5px solid var(--border2)}
+  .toggle.on{background:var(--amber);border-color:var(--amber)}
+  .toggle::after{content:'';position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform 0.2s;box-shadow:0 1px 2px rgba(0,0,0,0.2)}
+  .toggle.on::after{transform:translateX(16px)}
+  .step-nav{display:flex;gap:6px;margin-top:12px}
+  .step-nav .btn-secondary{flex:1}
+  .step-nav .btn-primary{flex:2;margin-top:0}
+  .help-text{font-size:10px;color:var(--text3);margin-top:4px;line-height:1.5}
+  .divider{height:0.5px;background:var(--border);margin:12px 0}
+  .ai-status{font-size:10px;color:var(--blue);margin-top:7px;display:none;align-items:center;gap:5px}
+  .ai-status.visible{display:flex}
+  .ai-dot{width:5px;height:5px;border-radius:50%;background:var(--blue);animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+  .notif{position:fixed;bottom:18px;right:18px;background:var(--teal);color:#fff;padding:9px 16px;border-radius:var(--radius);font-size:12px;font-weight:600;transform:translateY(60px);opacity:0;transition:all 0.3s;z-index:999}
+  .notif.show{transform:translateY(0);opacity:1}
+
+  /* A3 diagram sizing hint */
+  .a3-badge{font-size:9px;background:var(--blue-bg);color:var(--blue-text);border:0.5px solid var(--blue);padding:2px 8px;border-radius:20px;font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M12 2L2 12l10 10 10-10L12 2z"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+  </div>
+  <h1>BowTie Pro</h1>
+  <div class="header-right">
+    <span class="export-label">Export:</span>
+    <div class="export-group">
+      <button class="btn-exp word" id="btn-word" onclick="exportWord()" disabled>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Word
+      </button>
+      <button class="btn-exp pdf" id="btn-pdf" onclick="exportPDF()" disabled>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        PDF
+      </button>
+      <button class="btn-exp excel" id="btn-excel" onclick="exportExcel()" disabled>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        Excel
+      </button>
+      <button class="btn-exp" onclick="downloadSVG()" id="btn-svg" disabled style="border-color:var(--purple);color:var(--purple);background:var(--purple-bg)">SVG</button>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="steps">
+        <div class="step-item active" id="nav-1" onclick="goStep(1)">
+          <div class="step-num" id="sn1">1</div>
+          <div class="step-label">Hazard</div>
+        </div>
+        <div class="step-item" id="nav-2" onclick="goStep(2)">
+          <div class="step-num" id="sn2">2</div>
+          <div class="step-label">Threats</div>
+        </div>
+        <div class="step-item" id="nav-3" onclick="goStep(3)">
+          <div class="step-num" id="sn3">3</div>
+          <div class="step-label">Conseq.</div>
+        </div>
+        <div class="step-item" id="nav-4" onclick="goStep(4)">
+          <div class="step-num" id="sn4">4</div>
+          <div class="step-label">Controls</div>
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="step-panel active" id="panel-1">
+        <div class="form-group">
+          <label>Hazard description</label>
+          <textarea id="hazard-input" placeholder="e.g. Pressurised gas line — stored energy release" rows="3"></textarea>
+          <p class="help-text">Include the energy source, substance, or condition that could cause harm.</p>
+        </div>
+        <div class="form-group">
+          <label>Top event (loss of control)</label>
+          <input type="text" id="top-event-input" placeholder="e.g. Uncontrolled release of pressurised gas">
+          <p class="help-text">The critical moment — the centre of the bow-tie.</p>
+        </div>
+        <div class="form-group">
+          <label>Industry / context</label>
+          <select id="industry-select">
+            <option value="">Select industry</option>
+            <option value="mining">Mining & Resources</option>
+            <option value="renewable">Renewable Energy / Construction</option>
+            <option value="oil-gas">Oil & Gas</option>
+            <option value="remote-camp">Remote Camp Operations</option>
+            <option value="transport">Transport & Logistics</option>
+            <option value="general">General Industry</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btn-analyse" onclick="analyseHazard()">
+          <span>Analyse with AI</span>
+        </button>
+        <div class="ai-status" id="ai-status-1">
+          <div class="ai-dot"></div>
+          <span>Claude is generating suggestions…</span>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-panel" id="panel-2">
+        <p class="help-text" style="margin-bottom:8px">Threats are causes that lead to the top event.</p>
+        <div id="threat-suggestions" class="suggestion-area"></div>
+        <div class="divider"></div>
+        <div class="inline-add">
+          <input type="text" id="threat-input" placeholder="Add custom threat…">
+          <button class="btn-secondary" onclick="addThreat(document.getElementById('threat-input').value,true)">Add</button>
+        </div>
+        <div class="control-list" id="threat-list" style="margin-top:10px"></div>
+        <div class="step-nav">
+          <button class="btn-secondary" onclick="goStep(1)">← Back</button>
+          <button class="btn-primary" onclick="goStep(3)" style="flex:2;margin-top:0">Next →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-panel" id="panel-3">
+        <p class="help-text" style="margin-bottom:8px">Consequences are outcomes after the top event.</p>
+        <div id="consequence-suggestions" class="suggestion-area"></div>
+        <div class="divider"></div>
+        <div class="inline-add">
+          <input type="text" id="consequence-input" placeholder="Add custom consequence…">
+          <button class="btn-secondary" onclick="addConsequence(document.getElementById('consequence-input').value,true)">Add</button>
+        </div>
+        <div class="control-list" id="consequence-list" style="margin-top:10px"></div>
+        <div class="step-nav">
+          <button class="btn-secondary" onclick="goStep(2)">← Back</button>
+          <button class="btn-primary" onclick="goStep(4)" style="flex:2;margin-top:0">Next →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step-panel" id="panel-4">
+        <p class="help-text" style="margin-bottom:8px">Add preventive and recovery controls. Flag critical controls. Classify by HOC.</p>
+        <div id="control-suggestions" class="suggestion-area"></div>
+        <div class="divider"></div>
+        <label>Control description</label>
+        <input type="text" id="ctrl-name" placeholder="e.g. Pressure relief valve">
+        <div class="hoc-row">
+          <div>
+            <label>HOC Level</label>
+            <select id="ctrl-hoc">
+              <option value="Elimination">Elimination</option>
+              <option value="Substitution">Substitution</option>
+              <option value="Engineering" selected>Engineering</option>
+              <option value="Administrative">Administrative</option>
+              <option value="PPE">PPE</option>
+            </select>
+          </div>
+          <div>
+            <label>Side</label>
+            <select id="ctrl-side">
+              <option value="Prevention">Prevention (left)</option>
+              <option value="Recovery">Recovery (right)</option>
+            </select>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Critical control</span>
+          <div class="toggle" id="critical-toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <button class="btn-primary" style="margin-top:8px" onclick="addControl()">Add Control</button>
+        <div class="divider"></div>
+        <div id="control-list"></div>
+        <div class="step-nav">
+          <button class="btn-secondary" onclick="goStep(3)">← Back</button>
+          <button class="btn-primary" onclick="generateBowTie()" style="flex:2;margin-top:0">Generate Bow-Tie →</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div id="empty-state" class="empty-state">
+      <div class="empty-icon">◈</div>
+      <p style="font-size:13px;max-width:260px;margin:0 auto;line-height:1.7">Enter your hazard and top event, then click <strong>Analyse with AI</strong> to get started.</p>
+    </div>
+
+    <div id="main-output" style="display:none">
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-value" id="m-threats" style="color:var(--blue)">0</div>
+          <div class="metric-label">Threats</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="m-consequences" style="color:var(--coral)">0</div>
+          <div class="metric-label">Consequences</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="m-controls" style="color:var(--teal)">0</div>
+          <div class="metric-label">Controls</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="m-critical" style="color:var(--amber)">0</div>
+          <div class="metric-label">Critical</div>
+        </div>
+      </div>
+
+      <div class="bowtie-card">
+        <div class="bowtie-title-bar">
+          <h2>Bow-Tie Diagram</h2>
+          <span class="a3-badge">A3 Landscape</span>
+          <span style="font-size:11px;color:var(--text3);margin-left:4px">12pt · proportional boxes</span>
+        </div>
+        <div class="bt-canvas">
+          <div id="bt-svg-container"></div>
+        </div>
+      </div>
+
+      <div class="register-card">
+        <div class="register-header">
+          <h3>Control Register</h3>
+          <button class="btn-exp" onclick="copyRegister()" style="font-size:11px;padding:5px 10px">Copy TSV</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="register-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Control</th><th>HOC Level</th><th>Side</th><th>Critical</th><th>Linked Threats</th><th>Linked Consequences</th>
+              </tr>
+            </thead>
+            <tbody id="register-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<!-- jsPDF for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+// ===== STATE =====
+const state = { hazard:'', topEvent:'', industry:'', threats:[], consequences:[], controls:[] };
+let aiSuggestions = { threats:[], consequences:[], preventionControls:[], recoveryControls:[] };
+let currentStep = 1;
+
+// A3 Landscape SVG dimensions (mm scaled to px at 96dpi equivalent)
+// A3 = 420 x 297mm. We use a viewBox in mm units: 420 wide, 297 high.
+const A3W = 420, A3H = 297;
+const MARGIN = 10;
+
+// ===== STEP NAV =====
+function goStep(n) {
+  currentStep = n;
+  for (let i=1;i<=4;i++) {
+    document.getElementById('panel-'+i).classList.toggle('active', i===n);
+    document.getElementById('nav-'+i).classList.toggle('active', i===n);
+    document.getElementById('nav-'+i).classList.toggle('done', i<n);
+  }
+  refreshDiagram();
+}
+
+// ===== AI ANALYSIS =====
+async function analyseHazard() {
+  const hazard = document.getElementById('hazard-input').value.trim();
+  const topEvent = document.getElementById('top-event-input').value.trim();
+  const industry = document.getElementById('industry-select').value;
+  if (!hazard||!topEvent) { alert('Enter both hazard description and top event.'); return; }
+  state.hazard=hazard; state.topEvent=topEvent; state.industry=industry;
+  const btn = document.getElementById('btn-analyse');
+  btn.disabled=true; btn.innerHTML='<div class="spinner"></div><span>Analysing…</span>';
+  document.getElementById('ai-status-1').classList.add('visible');
+  const prompt = `You are a senior safety professional specialising in bow-tie analysis for the ${industry||'general'} industry in Australia.
+Analyse this hazard for a bow-tie:
+Hazard: ${hazard}
+Top Event: ${topEvent}
+Return ONLY valid JSON:
+{"threats":["t1","t2","t3","t4","t5"],"consequences":["c1","c2","c3","c4"],"preventionControls":[{"name":"ctrl","hoc":"Engineering","critical":true}],"recoveryControls":[{"name":"ctrl","hoc":"Administrative","critical":false}]}
+Rules: 5 threats, 4 consequences, 4-5 prevention controls, 4-5 recovery controls. HOC: Elimination|Substitution|Engineering|Administrative|PPE. Mark genuinely critical controls. Be specific for Australian ${industry||'industrial'} operations. Return ONLY JSON.`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const d = await r.json();
+    const txt = d.content.map(b=>b.text||'').join('');
+    aiSuggestions = JSON.parse(txt.replace(/```json|```/g,'').trim());
+  } catch(e) {
+    aiSuggestions={threats:['Equipment failure','Human error','Loss of containment','External event','Process deviation'],consequences:['Minor injury','Serious injury','Fatality','Environmental damage'],preventionControls:[{name:'Engineering isolation control',hoc:'Engineering',critical:true},{name:'Inspection & maintenance procedure',hoc:'Administrative',critical:false}],recoveryControls:[{name:'Emergency shutdown system',hoc:'Engineering',critical:true},{name:'Emergency response plan',hoc:'Administrative',critical:false}]};
+  }
+  renderThreatSuggestions(); renderConsequenceSuggestions(); renderControlSuggestions();
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('main-output').style.display='block';
+  btn.disabled=false; btn.innerHTML='<span>Re-analyse with AI</span>';
+  document.getElementById('ai-status-1').classList.remove('visible');
+  goStep(2);
+}
+
+// ===== SUGGESTIONS =====
+function renderThreatSuggestions() {
+  const el=document.getElementById('threat-suggestions');
+  el.innerHTML=`<p class="suggestion-label">AI suggestions:</p><div class="chips" id="tc"></div>`;
+  aiSuggestions.threats.filter(t=>!state.threats.includes(t)).forEach(t=>{
+    const c=document.createElement('div'); c.className='chip'; c.textContent='+'+t;
+    c.onclick=()=>{addThreat(t,false);c.remove()}; document.getElementById('tc').appendChild(c);
+  });
+}
+function renderConsequenceSuggestions() {
+  const el=document.getElementById('consequence-suggestions');
+  el.innerHTML=`<p class="suggestion-label">AI suggestions:</p><div class="chips" id="cc"></div>`;
+  aiSuggestions.consequences.filter(c=>!state.consequences.includes(c)).forEach(c=>{
+    const el2=document.createElement('div'); el2.className='chip coral'; el2.textContent='+'+c;
+    el2.onclick=()=>{addConsequence(c,false);el2.remove()}; document.getElementById('cc').appendChild(el2);
+  });
+}
+function renderControlSuggestions() {
+  const el=document.getElementById('control-suggestions');
+  el.innerHTML=`<p class="suggestion-label">AI suggestions (click to add):</p><div class="chips" id="ctrlc"></div>`;
+  const all=[...aiSuggestions.preventionControls.map(c=>({...c,side:'Prevention'})),...aiSuggestions.recoveryControls.map(c=>({...c,side:'Recovery'}))];
+  all.filter(c=>!state.controls.find(x=>x.name===c.name)).forEach(ctrl=>{
+    const c=document.createElement('div'); c.className=ctrl.side==='Prevention'?'chip teal':'chip coral';
+    c.textContent=`+${ctrl.name}`; c.title=`${ctrl.side} | ${ctrl.hoc}${ctrl.critical?' | CRITICAL':''}`;
+    c.onclick=()=>{addControlObj({name:ctrl.name,hoc:ctrl.hoc,side:ctrl.side,critical:ctrl.critical});c.remove()};
+    document.getElementById('ctrlc').appendChild(c);
+  });
+}
+
+// ===== ADD ITEMS =====
+function addThreat(text,clear) {
+  if(!text.trim()) return;
+  if(!state.threats.includes(text.trim())) { state.threats.push(text.trim()); renderThreatList(); refreshDiagram(); }
+  if(clear) document.getElementById('threat-input').value='';
+}
+function removeThreat(i) { state.threats.splice(i,1); renderThreatList(); refreshDiagram(); }
+function renderThreatList() {
+  document.getElementById('threat-list').innerHTML=state.threats.map((t,i)=>`
+    <div class="tc-card"><div><div class="tc-label" style="color:var(--blue-text)">THREAT ${i+1}</div><div class="tc-text">${t}</div></div>
+    <button class="btn-remove" onclick="removeThreat(${i})">✕</button></div>`).join('');
+}
+function addConsequence(text,clear) {
+  if(!text.trim()) return;
+  if(!state.consequences.includes(text.trim())) { state.consequences.push(text.trim()); renderConsequenceList(); refreshDiagram(); }
+  if(clear) document.getElementById('consequence-input').value='';
+}
+function removeConsequence(i) { state.consequences.splice(i,1); renderConsequenceList(); refreshDiagram(); }
+function renderConsequenceList() {
+  document.getElementById('consequence-list').innerHTML=state.consequences.map((c,i)=>`
+    <div class="tc-card"><div><div class="tc-label" style="color:var(--coral-text)">CONS. ${i+1}</div><div class="tc-text">${c}</div></div>
+    <button class="btn-remove" onclick="removeConsequence(${i})">✕</button></div>`).join('');
+}
+function addControl() {
+  const name=document.getElementById('ctrl-name').value.trim(); if(!name) return;
+  addControlObj({name,hoc:document.getElementById('ctrl-hoc').value,side:document.getElementById('ctrl-side').value,critical:document.getElementById('critical-toggle').classList.contains('on')});
+  document.getElementById('ctrl-name').value=''; document.getElementById('critical-toggle').classList.remove('on');
+}
+function addControlObj(ctrl) {
+  if(!state.controls.find(c=>c.name===ctrl.name)) { state.controls.push(ctrl); renderControlList(); refreshDiagram(); }
+}
+function removeControl(i) { state.controls.splice(i,1); renderControlList(); refreshDiagram(); }
+const HOC_CLS={'Elimination':'hoc-elim','Substitution':'hoc-sub','Engineering':'hoc-eng','Administrative':'hoc-adm','PPE':'hoc-ppe'};
+function renderControlList() {
+  document.getElementById('control-list').innerHTML=state.controls.map((c,i)=>`
+    <div class="control-card ${c.critical?'critical':''}">
+      <div class="control-card-header"><div class="control-name">${c.name}</div>${c.critical?'<span class="badge-critical">⚑ CRITICAL</span>':''}<button class="btn-remove" onclick="removeControl(${i})">✕</button></div>
+      <div class="control-meta"><span class="badge-hoc ${HOC_CLS[c.hoc]||'hoc-adm'}">${c.hoc}</span><span class="side-badge ${c.side==='Prevention'?'side-prev':'side-rec'}">${c.side}</span></div>
+    </div>`).join('');
+}
+
+// ===== GENERATE =====
+function generateBowTie() {
+  const hv=document.getElementById('hazard-input').value.trim();
+  const tv=document.getElementById('top-event-input').value.trim();
+  if(hv) state.hazard=hv; if(tv) state.topEvent=tv;
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('main-output').style.display='block';
+  refreshDiagram();
+  document.querySelector('.main-content').scrollTo({top:0,behavior:'smooth'});
+  enableExports();
+  showNotif('Bow-tie generated — exports unlocked');
+}
+
+function enableExports() {
+  ['btn-word','btn-pdf','btn-excel','btn-svg'].forEach(id=>{
+    document.getElementById(id).disabled=false;
+  });
+}
+
+function refreshDiagram() {
+  if(!state.hazard&&!state.topEvent) return;
+  updateMetrics();
+  document.getElementById('bt-svg-container').innerHTML=buildSVG(false);
+  renderRegister();
+}
+
+function updateMetrics() {
+  document.getElementById('m-threats').textContent=state.threats.length;
+  document.getElementById('m-consequences').textContent=state.consequences.length;
+  document.getElementById('m-controls').textContent=state.controls.length;
+  document.getElementById('m-critical').textContent=state.controls.filter(c=>c.critical).length;
+}
+
+// ===== SVG BOW-TIE (A3 Landscape: 420 x 297mm viewBox) =====
+// Font: 12pt = ~4.23mm in SVG mm units. Boxes sized to content.
+// Layout columns (mm): threats@10-80, prev-ctrl@90-170, top-event@175-245, rec-ctrl@250-330, consequences@340-410
+
+function buildSVG(forExport=false) {
+  const prev = state.controls.filter(c=>c.side==='Prevention');
+  const rec  = state.controls.filter(c=>c.side==='Recovery');
+  const th = state.threats;
+  const co = state.consequences;
+  const topEv = state.topEvent || 'Top Event';
+  const hazard = state.hazard || 'Hazard';
+
+  // A3 landscape viewBox in mm
+  const W=420, H=297;
+  const cx=210, cy=148; // centre of diagram
+
+  // Font sizes in mm (12pt ≈ 4.23mm at 96dpi, but SVG mm: 1pt = 0.353mm → 12pt = 4.23mm)
+  const FS = 4.0;   // 12pt equivalent body
+  const FSS = 3.2;  // ~9.5pt small
+  const FST = 3.5;  // ~10.5pt label
+  const LH = 5.5;   // line height mm
+
+  // Box dimensions proportional to font
+  // Box width = approx 18 chars * 2.3mm + padding = ~60mm max
+  const BOX_W = 68;
+  const BOX_H = 14;
+  const CTRL_W = 60;
+  const CTRL_H = 18; // taller to fit HOC badge
+  const TE_R = 22;   // top event circle radius
+
+  // Column X centres
+  const thX  = 38;
+  const pcX  = 120;
+  const teX  = cx;
+  const rcX  = 300;
+  const coX  = 382;
+
+  // Zone Y spread
+  function layoutY(count, centreY, rowH) {
+    if(!count) return [];
+    const total=(count-1)*rowH;
+    return Array.from({length:count},(_,i)=>centreY - total/2 + i*rowH);
+  }
+
+  const ROW_TH = Math.max(LH*3, H/(Math.max(th.length,1)+1.5));
+  const ROW_CO = Math.max(LH*3, H/(Math.max(co.length,1)+1.5));
+  const ROW_PC = Math.max(CTRL_H+4, H/(Math.max(prev.length,1)+1.5));
+  const ROW_RC = Math.max(CTRL_H+4, H/(Math.max(rec.length,1)+1.5));
+
+  const thYs = layoutY(th.length, cy, Math.min(ROW_TH, 38));
+  const coYs = layoutY(co.length, cy, Math.min(ROW_CO, 38));
+  const pcYs = layoutY(prev.length, cy, Math.min(ROW_PC, 32));
+  const rcYs = layoutY(rec.length, cy, Math.min(ROW_RC, 32));
+
+  // HOC colours (fixed for both light/dark since SVG export needs consistent colours)
+  const HOC_FILL={'Elimination':'#eaf3de','Substitution':'#eeedfe','Engineering':'#e6f1fb','Administrative':'#faeeda','PPE':'#faece7'};
+  const HOC_STROKE={'Elimination':'#3b6d11','Substitution':'#534ab7','Engineering':'#185fa5','Administrative':'#854f0b','PPE':'#993c1d'};
+  const HOC_TEXT={'Elimination':'#27500a','Substitution':'#3c3489','Engineering':'#0c447c','Administrative':'#633806','PPE':'#712b13'};
+
+  function svgText(txt, x, y, fs, fill, anchor='middle', weight='normal') {
+    return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${fs}" fill="${fill}" font-family="Arial,sans-serif" font-weight="${weight}" dominant-baseline="central">${escXml(txt)}</text>`;
+  }
+
+  // Wrap text into lines for a given max char width, return array of strings
+  function wrapLines(txt, maxChars) {
+    const words=txt.split(' '); const lines=[]; let line='';
+    words.forEach(w=>{
+      if((line+' '+w).trim().length<=maxChars) line=(line+' '+w).trim();
+      else { if(line) lines.push(line); line=w; }
+    });
+    if(line) lines.push(line);
+    return lines;
+  }
+
+  function svgTextBlock(txt, cx2, cy2, fs, fill, maxChars, lh, weight='normal') {
+    const lines=wrapLines(txt, maxChars);
+    const totalH=(lines.length-1)*lh;
+    return lines.map((l,i)=>{
+      const ty = cy2 - totalH/2 + i*lh;
+      return `<text x="${cx2}" y="${ty}" text-anchor="middle" font-size="${fs}" fill="${fill}" font-family="Arial,sans-serif" font-weight="${weight}" dominant-baseline="central">${escXml(l)}</text>`;
+    }).join('');
+  }
+
+  function escXml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="min-width:700px;background:#fff" id="bt-svg">`;
+  s += `<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="context-stroke" stroke-width="1.2" stroke-linecap="round"/></marker></defs>`;
+
+  // Page border (A3 thin)
+  s += `<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="2" fill="none" stroke="#cccccc" stroke-width="0.4"/>`;
+
+  // Zone backgrounds
+  s += `<rect x="${MARGIN}" y="${MARGIN}" width="74" height="${H-MARGIN*2}" rx="3" fill="#e6f1fb" fill-opacity="0.35"/>`;
+  s += `<rect x="${MARGIN+74+2}" y="${MARGIN}" width="90" height="${H-MARGIN*2}" rx="3" fill="#e1f5ee" fill-opacity="0.3"/>`;
+  s += `<rect x="${rcX-50}" y="${MARGIN}" width="90" height="${H-MARGIN*2}" rx="3" fill="#fcebeb" fill-opacity="0.3"/>`;
+  s += `<rect x="${coX-38}" y="${MARGIN}" width="74" height="${H-MARGIN*2}" rx="3" fill="#faece7" fill-opacity="0.3"/>`;
+
+  // Zone labels
+  s += svgText('THREATS', thX, MARGIN+4, FSS, '#185fa5', 'middle', 'bold');
+  s += svgText('PREVENTION CONTROLS', pcX, MARGIN+4, FSS, '#0f6e56', 'middle', 'bold');
+  s += svgText('TOP EVENT', teX, MARGIN+4, FSS, '#a32d2d', 'middle', 'bold');
+  s += svgText('RECOVERY CONTROLS', rcX, MARGIN+4, FSS, '#a32d2d', 'middle', 'bold');
+  s += svgText('CONSEQUENCES', coX, MARGIN+4, FSS, '#993c1d', 'middle', 'bold');
+
+  // Hazard label above top event circle
+  s += svgText('HAZARD', teX, cy-TE_R-8, FSS, '#888888', 'middle', 'normal');
+  s += svgTextBlock(hazard, teX, cy-TE_R-3.5, FSS-0.3, '#555555', 28, LH-1);
+
+  // THREATS
+  th.forEach((t,i)=>{
+    const ty=thYs[i];
+    const bx=thX-BOX_W/2, by=ty-BOX_H/2;
+    // Arrow from threat box edge to top event
+    s += `<line x1="${thX+BOX_W/2}" y1="${ty}" x2="${teX-TE_R-1}" y2="${cy}" stroke="#185fa5" stroke-width="0.4" stroke-opacity="0.5" marker-end="url(#arr)"/>`;
+    s += `<rect x="${bx}" y="${by}" width="${BOX_W}" height="${BOX_H}" rx="2" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.4"/>`;
+    s += svgTextBlock(t, thX, ty, FST, '#0c447c', 22, LH-0.5);
+  });
+
+  // CONSEQUENCES
+  co.forEach((c,i)=>{
+    const cy2=coYs[i];
+    const bx=coX-BOX_W/2, by=cy2-BOX_H/2;
+    s += `<line x1="${teX+TE_R+1}" y1="${cy}" x2="${coX-BOX_W/2-1}" y2="${cy2}" stroke="#993c1d" stroke-width="0.4" stroke-opacity="0.5" marker-end="url(#arr)"/>`;
+    s += `<rect x="${bx}" y="${by}" width="${BOX_W}" height="${BOX_H}" rx="2" fill="#faece7" stroke="#993c1d" stroke-width="0.4"/>`;
+    s += svgTextBlock(c, coX, cy2, FST, '#712b13', 22, LH-0.5);
+  });
+
+  // PREVENTION CONTROLS
+  prev.forEach((ctrl,i)=>{
+    const py=pcYs[i];
+    const fill=HOC_FILL[ctrl.hoc]||'#f5f4f0';
+    const stk=ctrl.critical?'#854f0b':(HOC_STROKE[ctrl.hoc]||'#888888');
+    const sw=ctrl.critical?0.8:0.4;
+    const bx=pcX-CTRL_W/2, by=py-CTRL_H/2;
+    // Connecting line to top event
+    s += `<line x1="${pcX+CTRL_W/2}" y1="${py}" x2="${teX-TE_R-1}" y2="${cy}" stroke="${HOC_STROKE[ctrl.hoc]||'#aaa'}" stroke-width="0.35" stroke-dasharray="2,2" stroke-opacity="0.55"/>`;
+    s += `<rect x="${bx}" y="${by}" width="${CTRL_W}" height="${CTRL_H}" rx="2" fill="${fill}" stroke="${stk}" stroke-width="${sw}"/>`;
+    if(ctrl.critical) {
+      s += `<rect x="${bx}" y="${by}" width="${CTRL_W}" height="4" rx="2" fill="#854f0b" fill-opacity="0.15"/>`;
+      s += svgText('⚑ CRITICAL', pcX, by+2.5, 2.8, '#854f0b', 'middle', 'bold');
+    }
+    s += svgTextBlock(ctrl.name, pcX, py-1.5, FST-0.3, '#333333', 20, LH-1);
+    // HOC badge at bottom of box
+    s += svgText(ctrl.hoc.toUpperCase(), pcX, by+CTRL_H-3, 2.7, HOC_TEXT[ctrl.hoc]||'#555', 'middle', 'bold');
+  });
+
+  // RECOVERY CONTROLS
+  rec.forEach((ctrl,i)=>{
+    const ry=rcYs[i];
+    const fill=HOC_FILL[ctrl.hoc]||'#f5f4f0';
+    const stk=ctrl.critical?'#854f0b':(HOC_STROKE[ctrl.hoc]||'#888888');
+    const sw=ctrl.critical?0.8:0.4;
+    const bx=rcX-CTRL_W/2, by=ry-CTRL_H/2;
+    s += `<line x1="${teX+TE_R+1}" y1="${cy}" x2="${rcX-CTRL_W/2-1}" y2="${ry}" stroke="${HOC_STROKE[ctrl.hoc]||'#aaa'}" stroke-width="0.35" stroke-dasharray="2,2" stroke-opacity="0.55"/>`;
+    s += `<rect x="${bx}" y="${by}" width="${CTRL_W}" height="${CTRL_H}" rx="2" fill="${fill}" stroke="${stk}" stroke-width="${sw}"/>`;
+    if(ctrl.critical) {
+      s += `<rect x="${bx}" y="${by}" width="${CTRL_W}" height="4" rx="2" fill="#854f0b" fill-opacity="0.15"/>`;
+      s += svgText('⚑ CRITICAL', rcX, by+2.5, 2.8, '#854f0b', 'middle', 'bold');
+    }
+    s += svgTextBlock(ctrl.name, rcX, ry-1.5, FST-0.3, '#333333', 20, LH-1);
+    s += svgText(ctrl.hoc.toUpperCase(), rcX, by+CTRL_H-3, 2.7, HOC_TEXT[ctrl.hoc]||'#555', 'middle', 'bold');
+  });
+
+  // TOP EVENT CIRCLE
+  s += `<circle cx="${teX}" cy="${cy}" r="${TE_R}" fill="#fcebeb" stroke="#a32d2d" stroke-width="0.8"/>`;
+  s += `<circle cx="${teX}" cy="${cy}" r="${TE_R-3}" fill="none" stroke="#a32d2d" stroke-width="0.3" stroke-opacity="0.4"/>`;
+  s += svgTextBlock(topEv, teX, cy, FS, '#791f1f', 14, LH, 'bold');
+
+  // Legend at bottom
+  const legY = H - MARGIN - 2;
+  const legItems=[
+    {label:'Elimination',f:'#eaf3de',s:'#3b6d11',t:'#27500a'},
+    {label:'Substitution',f:'#eeedfe',s:'#534ab7',t:'#3c3489'},
+    {label:'Engineering',f:'#e6f1fb',s:'#185fa5',t:'#0c447c'},
+    {label:'Administrative',f:'#faeeda',s:'#854f0b',t:'#633806'},
+    {label:'PPE',f:'#faece7',s:'#993c1d',t:'#712b13'},
+    {label:'⚑ Critical control',f:'#faeeda',s:'#854f0b',t:'#854f0b',critical:true},
+  ];
+  s += svgText('HOC LEGEND:', MARGIN+2, legY, 2.8, '#888888', 'start', 'bold');
+  legItems.forEach((item,i)=>{
+    const lx = MARGIN+32 + i*62;
+    s += `<rect x="${lx}" y="${legY-2.5}" width="6" height="5" rx="1" fill="${item.f}" stroke="${item.s}" stroke-width="${item.critical?0.8:0.3}"/>`;
+    s += svgText(item.label, lx+8, legY, 2.8, item.t, 'start');
+  });
+
+  // Title block (bottom right)
+  const tbX=W-MARGIN-70, tbY=H-MARGIN-14;
+  s += `<rect x="${tbX}" y="${tbY}" width="68" height="13" rx="2" fill="#f5f4f0" stroke="#cccccc" stroke-width="0.4"/>`;
+  s += svgText('BOWTIE ANALYSIS', tbX+34, tbY+4, 2.8, '#555555', 'middle', 'bold');
+  s += svgText(new Date().toLocaleDateString('en-AU'), tbX+34, tbY+9.5, 2.8, '#888888', 'middle');
+
+  s += '</svg>';
+  return s;
+}
+
+// ===== REGISTER =====
+function renderRegister() {
+  document.getElementById('register-body').innerHTML=state.controls.map((c,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${c.name}</strong></td>
+      <td><span class="badge-hoc ${HOC_CLS[c.hoc]||'hoc-adm'}">${c.hoc}</span></td>
+      <td><span class="side-badge ${c.side==='Prevention'?'side-prev':'side-rec'}">${c.side}</span></td>
+      <td>${c.critical?'<span class="badge-critical">⚑ Critical</span>':'<span style="color:var(--text3)">—</span>'}</td>
+      <td style="font-size:11px;color:var(--text2)">${c.side==='Prevention'?(state.threats.join('; ')||'—'):'—'}</td>
+      <td style="font-size:11px;color:var(--text2)">${c.side==='Recovery'?(state.consequences.join('; ')||'—'):'—'}</td>
+    </tr>`).join('');
+}
+
+// ===== SVG → PNG (high-res canvas render) =====
+// A3 at 150dpi: 420mm / 25.4 * 150 = 2480px wide, 297mm / 25.4 * 150 = 1754px high
+function svgToPngDataUrl() {
+  return new Promise((resolve, reject) => {
+    const svgStr = buildSVG(true);
+    const PX_W = 2480, PX_H = 1754; // A3 @ 150dpi
+    const blob = new Blob([svgStr], {type:'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = PX_W; canvas.height = PX_H;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, PX_W, PX_H);
+      ctx.drawImage(img, 0, 0, PX_W, PX_H);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+// ===== EXPORT: SVG =====
+function downloadSVG() {
+  const svg=document.getElementById('bt-svg');
+  if(!svg) return;
+  const blob=new Blob([svg.outerHTML],{type:'image/svg+xml'});
+  triggerDownload(URL.createObjectURL(blob), `bowtie-${slug()}.svg`);
+  showNotif('SVG downloaded — A3 landscape, scalable vector');
+}
+
+// ===== EXPORT: EXCEL (requires bowtie_excel_server.py running on localhost:7743) =====
+async function exportExcel() {
+  showNotif('Rendering diagram for Excel… please wait');
+
+  // Render the bow-tie diagram to PNG
+  let pngBase64 = null;
+  try {
+    const dataUrl = await svgToPngDataUrl();
+    pngBase64 = dataUrl.split(',')[1]; // strip the data:image/png;base64, prefix
+  } catch(e) {
+    console.warn('PNG render failed:', e);
+  }
+
+  // Build the payload to send to the Python server
+  const payload = {
+    hazard:       state.hazard,
+    topEvent:     state.topEvent,
+    industry:     state.industry || 'General',
+    threats:      state.threats,
+    consequences: state.consequences,
+    controls:     state.controls,
+    png:          pngBase64
+  };
+
+  try {
+    const resp = await fetch('http://localhost:7743/export-excel', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload)
+    });
+
+    if (!resp.ok) {
+      const err = await resp.text();
+      throw new Error(err);
+    }
+
+    const blob = await resp.blob();
+    const url  = URL.createObjectURL(blob);
+    triggerDownload(url, `bowtie-${slug()}.xlsx`);
+    showNotif('Excel downloaded — bow-tie diagram + 4 register sheets');
+
+  } catch(e) {
+    // Server not running — show instructions
+    const msg = `Excel export requires the companion Python server.\n\n` +
+      `1. Open a terminal in the same folder as bowtie-pro.html\n` +
+      `2. Run:  python3 bowtie_excel_server.py\n` +
+      `3. Click Excel again (leave the terminal open)\n\n` +
+      `Requires Python 3 with openpyxl installed:\n  pip install openpyxl pillow`;
+    alert(msg);
+    showNotif('Server not running — see instructions in the alert');
+  }
+}
+
+
+// ===== EXPORT: PDF =====
+async function exportPDF() {
+  if(!window.jspdf) { showNotif('PDF library loading — try again'); return; }
+  showNotif('Rendering diagram… please wait');
+
+  const pngDataUrl = await svgToPngDataUrl();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a3' });
+  const PW=420, PH=297, M=12;
+
+  // ---- PAGE 1: BOW-TIE DIAGRAM ----
+  // Header strip
+  doc.setFillColor(24,95,165);
+  doc.rect(M, M, PW-M*2, 10, 'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(255);
+  doc.text('BOW-TIE ANALYSIS', M+4, M+7);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8);
+  doc.text(`${state.hazard}`, M+60, M+7, {maxWidth: PW-M*2-160});
+  doc.text(new Date().toLocaleDateString('en-AU'), PW-M, M+7, {align:'right'});
+
+  // Metadata row
+  doc.setTextColor(40); doc.setFontSize(8);
+  doc.setFont('helvetica','bold'); doc.text('Top Event:', M, M+16);
+  doc.setFont('helvetica','normal'); doc.text(state.topEvent||'', M+22, M+16, {maxWidth: PW-M*2-80});
+  doc.setFont('helvetica','bold'); doc.text('Industry:', PW-M-60, M+16);
+  doc.setFont('helvetica','normal'); doc.text(state.industry||'General', PW-M-40, M+16);
+
+  // Thin border around diagram area
+  doc.setDrawColor(180); doc.setLineWidth(0.3);
+  doc.rect(M, M+20, PW-M*2, PH-M-32);
+
+  // Embed the bow-tie PNG — fills the diagram area
+  const imgX=M+1, imgY=M+21, imgW=PW-M*2-2, imgH=PH-M-34;
+  doc.addImage(pngDataUrl, 'PNG', imgX, imgY, imgW, imgH);
+
+  // ---- PAGE 2: CONTROL REGISTER ----
+  doc.addPage(['a3','landscape']);
+
+  // Header
+  doc.setFillColor(24,95,165);
+  doc.rect(M, M, PW-M*2, 10, 'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(255);
+  doc.text('CONTROL REGISTER', M+4, M+7);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8);
+  doc.text(`Hazard: ${state.hazard}  |  Top Event: ${state.topEvent}`, M+55, M+7, {maxWidth: PW-M*2-160});
+  doc.text(new Date().toLocaleDateString('en-AU'), PW-M, M+7, {align:'right'});
+
+  doc.setDrawColor(180); doc.setLineWidth(0.3);
+  doc.rect(M, M+12, PW-M*2, PH-M*2-12);
+
+  // Two-column layout: threats+consequences left, controls right
+  const col1W = 90, col2X = M+col1W+6, col2W = PW-M*2-col1W-6;
+  let y = M+18;
+
+  // Threats
+  doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setFillColor(24,95,165); doc.setTextColor(255);
+  doc.rect(M, y, col1W, 6, 'F');
+  doc.text(`THREATS (${state.threats.length})`, M+col1W/2, y+4.2, {align:'center'});
+  y+=7; doc.setFont('helvetica','normal'); doc.setTextColor(40);
+  state.threats.forEach((t,i)=>{
+    const lines=doc.splitTextToSize(`T${i+1}. ${t}`, col1W-4);
+    const rh=Math.max(6, lines.length*4.5+2);
+    const even=i%2===0;
+    doc.setFillColor(even?230:240,even?241:245,even?251:252);
+    doc.setDrawColor(24,95,165); doc.setLineWidth(0.15);
+    doc.rect(M, y, col1W, rh, 'FD');
+    doc.setTextColor(12,68,124); doc.setFontSize(7.5);
+    doc.text(lines, M+2, y+3.5);
+    y+=rh+1;
+  });
+
+  // Consequences below threats
+  y+=3;
+  doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setFillColor(153,60,29); doc.setTextColor(255);
+  doc.rect(M, y, col1W, 6, 'F');
+  doc.text(`CONSEQUENCES (${state.consequences.length})`, M+col1W/2, y+4.2, {align:'center'});
+  y+=7; doc.setFont('helvetica','normal');
+  state.consequences.forEach((c,i)=>{
+    const lines=doc.splitTextToSize(`C${i+1}. ${c}`, col1W-4);
+    const rh=Math.max(6, lines.length*4.5+2);
+    const even=i%2===0;
+    doc.setFillColor(even?250:252,even?236:240,even?231:234);
+    doc.setDrawColor(153,60,29); doc.setLineWidth(0.15);
+    doc.rect(M, y, col1W, rh, 'FD');
+    doc.setTextColor(113,43,19); doc.setFontSize(7.5);
+    doc.text(lines, M+2, y+3.5);
+    y+=rh+1;
+  });
+
+  // Controls table (right column)
+  let ty = M+18;
+  const tCols=['#','Control Description','HOC','Side','Critical'];
+  const tWs=[8, col2W-8-20-18-24, 20, 18, 24];
+  doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setFillColor(30,30,30); doc.setTextColor(255);
+  doc.rect(col2X, ty, col2W, 6, 'F');
+  doc.text(`CONTROL REGISTER (${state.controls.length} controls, ${state.controls.filter(c=>c.critical).length} critical)`, col2X+col2W/2, ty+4.2, {align:'center'});
+  ty+=6;
+
+  // Column headers
+  doc.setFontSize(7.5); doc.setFillColor(60,60,60); doc.setTextColor(255);
+  let cx=col2X;
+  tCols.forEach((h,i)=>{ doc.rect(cx,ty,tWs[i],5,'F'); doc.text(h,cx+tWs[i]/2,ty+3.5,{align:'center'}); cx+=tWs[i]; });
+  ty+=5;
+
+  doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
+  const HOC_C={'Elimination':[59,109,17],'Substitution':[83,74,183],'Engineering':[24,95,165],'Administrative':[133,79,11],'PPE':[153,60,29]};
+  state.controls.forEach((c,i)=>{
+    const nameLines=doc.splitTextToSize(c.name, tWs[1]-3);
+    const rh=Math.max(6, nameLines.length*4.5+2);
+    const bg=i%2===0?[250,249,246]:[255,255,255];
+    doc.setFillColor(...bg); doc.setDrawColor(200); doc.setTextColor(40);
+    cx=col2X;
+    const vals=[String(i+1), c.name, c.hoc, c.side, c.critical?'CRITICAL':'—'];
+    vals.forEach((v,j)=>{
+      doc.setLineWidth(0.12); doc.rect(cx,ty,tWs[j],rh,'FD');
+      if(j===2){ const hc=HOC_C[c.hoc]||[100,100,100]; doc.setTextColor(...hc); doc.setFont('helvetica','bold'); }
+      else if(j===4&&c.critical){ doc.setTextColor(133,79,11); doc.setFont('helvetica','bold'); }
+      else { doc.setTextColor(40); doc.setFont('helvetica','normal'); }
+      if(j===1){ const ls=doc.splitTextToSize(v,tWs[j]-3); doc.text(ls,cx+2,ty+3.5); }
+      else doc.text(v,cx+tWs[j]/2,ty+3.5,{align:'center'});
+      cx+=tWs[j];
+    });
+    ty+=rh;
+    if(ty > PH-M-10) { ty=M+18; } // overflow guard
+  });
+
+  // HOC legend at page 2 bottom
+  const legY=PH-M-4;
+  doc.setFont('helvetica','bold'); doc.setFontSize(6.5); doc.setTextColor(100);
+  doc.text('HOC:', M, legY);
+  const legItems=[{l:'Elimination',c:[59,109,17]},{l:'Substitution',c:[83,74,183]},{l:'Engineering',c:[24,95,165]},{l:'Administrative',c:[133,79,11]},{l:'PPE',c:[153,60,29]},{l:'⚑ = Critical Control',c:[133,79,11]}];
+  let lx=M+14;
+  doc.setFont('helvetica','normal');
+  legItems.forEach(it=>{
+    doc.setFillColor(...it.c); doc.rect(lx,legY-3.5,3.5,3.5,'F');
+    doc.setTextColor(...it.c); doc.text(it.l,lx+5,legY); lx+=30;
+  });
+
+  doc.save(`bowtie-${slug()}.pdf`);
+  showNotif('PDF downloaded — Page 1: bow-tie diagram, Page 2: control register');
+}
+
+// ===== EXPORT: WORD =====
+async function exportWord() {
+  showNotif('Rendering diagram… please wait');
+  const pngDataUrl = await svgToPngDataUrl();
+
+  const prev=state.controls.filter(c=>c.side==='Prevention');
+  const recs=state.controls.filter(c=>c.side==='Recovery');
+
+  const tableRows = state.controls.map((c,i)=>`
+    <tr style="background:${i%2===0?'#f9f8f5':'#ffffff'}">
+      <td style="text-align:center;font-size:9pt;border:0.5pt solid #cccccc;padding:3pt 5pt">${i+1}</td>
+      <td style="font-size:9pt;border:0.5pt solid #cccccc;padding:3pt 5pt"><strong>${esc(c.name)}</strong></td>
+      <td style="font-size:9pt;text-align:center;border:0.5pt solid #cccccc;padding:3pt 5pt;color:${HOC_WORD_COLOUR[c.hoc]||'#333'}">${esc(c.hoc)}</td>
+      <td style="font-size:9pt;text-align:center;border:0.5pt solid #cccccc;padding:3pt 5pt">${esc(c.side)}</td>
+      <td style="font-size:9pt;text-align:center;border:0.5pt solid #cccccc;padding:3pt 5pt;${c.critical?'color:#854f0b;font-weight:bold':''}">${c.critical?'⚑ YES':'—'}</td>
+      <td style="font-size:8pt;color:#555;border:0.5pt solid #cccccc;padding:3pt 5pt">${c.side==='Prevention'?esc(state.threats.join(' | '))||'—':'—'}</td>
+      <td style="font-size:8pt;color:#555;border:0.5pt solid #cccccc;padding:3pt 5pt">${c.side==='Recovery'?esc(state.consequences.join(' | '))||'—':'—'}</td>
+    </tr>`).join('');
+
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
+  xmlns:w="urn:schemas-microsoft-com:office:word"
+  xmlns:v="urn:schemas-microsoft-com:vml"
+  xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8">
+<!--[if gte mso 9]>
+<xml><w:WordDocument><w:View>Normal</w:View><w:Zoom>75</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml>
+<xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>150</o:PixelsPerInch></o:OfficeDocumentSettings></xml>
+<![endif]-->
+<style>
+  @page WordSection1 { size:420mm 297mm; mso-page-orientation:landscape; margin:10mm 10mm 10mm 10mm; }
+  div.WordSection1 { page:WordSection1; }
+  @page WordSection2 { size:420mm 297mm; mso-page-orientation:landscape; margin:10mm 10mm 10mm 10mm; }
+  div.WordSection2 { page:WordSection2; }
+  body { font-family:Arial,sans-serif; font-size:10pt; color:#1a1a18; }
+  h1 { font-size:14pt; font-weight:bold; margin:0 0 4pt; color:#185fa5; }
+  h2 { font-size:11pt; font-weight:bold; margin:10pt 0 4pt; color:#1a1a18; border-bottom:0.5pt solid #cccccc; padding-bottom:2pt; }
+  .meta { font-size:8.5pt; color:#555; margin-bottom:8pt; line-height:1.6; }
+  table.register { width:100%; border-collapse:collapse; font-size:9pt; }
+  table.register th { background:#185fa5; color:#fff; padding:4pt 5pt; font-size:8.5pt; font-weight:bold; text-align:left; border:0.5pt solid #0c447c; }
+  .diagram-img { width:100%; height:auto; display:block; }
+</style>
+</head>
+<body>
+<div class="WordSection1">
+<h1>Bow-Tie Analysis</h1>
+<div class="meta">
+  <strong>Hazard:</strong> ${esc(state.hazard)}<br>
+  <strong>Top Event:</strong> ${esc(state.topEvent)}<br>
+  <strong>Industry:</strong> ${esc(state.industry||'General')} &nbsp;|&nbsp;
+  <strong>Date:</strong> ${new Date().toLocaleDateString('en-AU')} &nbsp;|&nbsp;
+  <strong>Controls:</strong> ${state.controls.length} &nbsp;|&nbsp;
+  <strong>Critical Controls:</strong> ${state.controls.filter(c=>c.critical).length}
+</div>
+
+<h2>Bow-Tie Diagram</h2>
+<p><img src="${pngDataUrl}" class="diagram-img" width="1169" style="width:100%;max-width:400mm"></p>
+</div>
+
+<br clear="all" style="mso-special-character:line-break;page-break-before:always">
+
+<div class="WordSection2">
+<h2>Control Register</h2>
+<table class="register">
+<thead>
+<tr>
+  <th style="width:4%">#</th>
+  <th style="width:26%">Control Description</th>
+  <th style="width:12%">HOC Level</th>
+  <th style="width:9%">Side</th>
+  <th style="width:9%">Critical</th>
+  <th style="width:20%">Linked Threats</th>
+  <th style="width:20%">Linked Consequences</th>
+</tr>
+</thead>
+<tbody>${tableRows}</tbody>
+</table>
+
+<h2>Threats (${state.threats.length})</h2>
+<table style="width:100%;border-collapse:collapse">
+${state.threats.map((t,i)=>`<tr style="background:${i%2===0?'#e6f1fb':'#eef5fb'}"><td style="font-size:9pt;padding:3pt 6pt;border:0.5pt solid #185fa5;width:40pt;color:#0c447c;font-weight:bold">T${i+1}</td><td style="font-size:9pt;padding:3pt 6pt;border:0.5pt solid #185fa5;color:#0c447c">${esc(t)}</td></tr>`).join('')}
+</table>
+
+<h2>Consequences (${state.consequences.length})</h2>
+<table style="width:100%;border-collapse:collapse">
+${state.consequences.map((c,i)=>`<tr style="background:${i%2===0?'#faece7':'#fdf3ef'}"><td style="font-size:9pt;padding:3pt 6pt;border:0.5pt solid #993c1d;width:40pt;color:#712b13;font-weight:bold">C${i+1}</td><td style="font-size:9pt;padding:3pt 6pt;border:0.5pt solid #993c1d;color:#712b13">${esc(c)}</td></tr>`).join('')}
+</table>
+</div>
+</body></html>`;
+
+  const blob = new Blob(['\ufeff'+html], {type:'application/msword;charset=utf-8'});
+  triggerDownload(URL.createObjectURL(blob), `bowtie-${slug()}.doc`);
+  showNotif('Word document downloaded — bow-tie diagram on page 1, register on page 2');
+}
+
+const HOC_WORD_COLOUR={'Elimination':'#3b6d11','Substitution':'#534ab7','Engineering':'#185fa5','Administrative':'#854f0b','PPE':'#993c1d'};
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function slug() { return (state.topEvent||'analysis').replace(/[^a-z0-9]/gi,'-').toLowerCase().substring(0,30)+'-'+new Date().toISOString().slice(0,10); }
+function triggerDownload(url, filename) {
+  const a=document.createElement('a'); a.href=url; a.download=filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function copyRegister() {
+  const header=['#','Control','HOC Level','Side','Critical','Linked Threats','Linked Consequences'].join('\t');
+  const rows=state.controls.map((c,i)=>[i+1,c.name,c.hoc,c.side,c.critical?'YES — Critical':'No',c.side==='Prevention'?(state.threats.join('; ')||'—'):'—',c.side==='Recovery'?(state.consequences.join('; ')||'—'):'—'].join('\t'));
+  navigator.clipboard.writeText([header,...rows].join('\n'));
+  showNotif('Register copied — paste into Excel');
+}
+
+function showNotif(msg) {
+  const n=document.getElementById('notif'); n.textContent=msg;
+  n.classList.add('show'); setTimeout(()=>n.classList.remove('show'),3500);
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter') {
+    if(document.activeElement.id==='threat-input') addThreat(document.getElementById('threat-input').value,true);
+    if(document.activeElement.id==='consequence-input') addConsequence(document.getElementById('consequence-input').value,true);
+    if(document.activeElement.id==='ctrl-name') addControl();
+  }
+});
+</script>
+</body>
+</html>
